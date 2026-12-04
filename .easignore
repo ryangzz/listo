@@ -1,0 +1,93 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+
+# Signing credentials
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+/credentials.json
+/credentials/
+*.pfx
+*.pepk
+*.jks.bak
+*.keystore.bak
+keystore.properties
+signing.properties
+*service-account*.json
+
+# Default Android debug keystore
+!/android/app/debug.keystore
+
+# Metro
+.metro-health-check*
+
+# Debug logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+
+# Local environment files
+.env*.local
+
+# TypeScript
+*.tsbuildinfo
+
+# Examples
+example
+
+# Generated iOS native folder
+/ios
+
+# Android local configuration
+/android/local.properties
+
+# Local ADB device selection
+/.adb-device.json
+
+# Build artifacts
+/artifacts/
+*.apk
+*.aab
+*.apks
+
+# EAS - Android generated files and caches
+/android/**/build/
+/android/**/.gradle/
+/android/**/.cxx/
+/android/**/.idea/
+/android/**/.kotlin/
+/android/**/local.properties
+/android/**/*.iml
+/android/**/*.hprof
+/android/**/*.jsbundle
+/android/gradle/gradle-daemon-jvm.properties
+/android/app/src/main/java/inline/
+
+# EAS - Local files
+/.git/
+/.vscode/
+/.claude/
+/.env
+/.env.*
+
+# Administrador de versiones (bloqueo, respaldos y temporales)
+/.version.lock
+/.*.version-backup
+/.*.version-tmp-*

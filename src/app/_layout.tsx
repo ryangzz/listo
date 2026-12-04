@@ -21,7 +21,7 @@ export default function RootLayout() {
     <TodoProvider>
       <Stack>
         {/* Título fijo de la pantalla principal */}
-        <Stack.Screen name="index" options={{ title: "Mis listas" }} />
+        <Stack.Screen name="index" options={{ title: "LISTO DEV" }} />
         {/* El título del detalle lo pone la propia pantalla con el nombre de la lista */}
         <Stack.Screen name="list/[id]" options={{ title: "" }} />
       </Stack>

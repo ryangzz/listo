@@ -1,57 +1,99 @@
-# Welcome to your Expo app 👋
+# LISTO — Laboratorio de desarrollo móvil
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+LISTO es una app de **laboratorio** (listas de tareas con cantidades y unidades de medida) creada para preparar, validar y estandarizar el entorno de desarrollo React Native + Expo antes de iniciar proyectos móviles comerciales. **No** es la app del ecommerce.
 
-## Get started
+Lo que el laboratorio deja listo para reutilizar:
 
-1. Install dependencies
+- Desarrollo en Windows con dispositivo físico, sin Android Studio ni emuladores.
+- Compilación local de APK y AAB firmados, y compilación en EAS Cloud con la misma firma.
+- Tres administradores en Node.js con 139 pruebas automatizadas: dispositivos ADB, versiones y firma digital.
+- Documentación en [`docs/`](docs/00-INDICE.md).
 
-   ```bash
-   npm install
-   ```
+## Stack tecnológico
 
-2. Start the app
+| Área | Tecnología |
+|---|---|
+| Framework | Expo SDK 58, React Native 0.88.1, React 19.3, TypeScript 6 |
+| Navegación | Expo Router (rutas en `src/app/`) |
+| Estado y datos | Context + reducer; AsyncStorage |
+| Desarrollo | `expo-dev-client`, Metro, ADB Reverse |
+| Android | Carpeta `android/` mantenida manualmente, Gradle 9.4.1, Hermes, R8 |
+| Distribución | Gradle local y EAS Build |
+| Herramientas propias | `scripts/adb-device.cjs`, `scripts/version.cjs`, `scripts/signing.cjs` |
 
-   ```bash
-   npx expo start
-   ```
+## Requisitos
 
-In the output, you'll find options to open the app in a
+Windows con Node.js y npm, JDK 17, Git, Android SDK por línea de comandos (`C:\Android\Sdk`), Bundletool, EAS CLI y un teléfono Android con Depuración USB. Versiones exactas y pasos: [01 — Instalación del entorno](docs/01-INSTALACION-ENTORNO.md) y [02 — Android SDK](docs/02-CONFIGURACION-ANDROID-SDK.md).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Inicio rápido (Development)
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm ci                     # dependencias exactas de package-lock.json
+npm run android:select     # elegir el teléfono conectado por USB
+npm run dev:setup          # compilar e instalar la app Development + adb reverse
+npm run dev:start          # terminal 1: Metro
+npm run dev:launch         # terminal 2: abrir la app conectada a Metro
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Detalle: [03 — Flujo de desarrollo](docs/03-FLUJO-DESARROLLO.md).
 
-### Other setup steps
+## Comandos más utilizados
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Comando | Para qué |
+|---|---|
+| `npm run dev:start` / `dev:connect` / `dev:restart` | Metro, reconectar, reiniciar la app Development |
+| `npm run android:diagnose` | Estado de dispositivos ADB |
+| `npm run android:logs` / `android:logs:crash` | Logs del dispositivo |
+| `npm run android:info` / `dev:info` | Versión instalada de Release / Development |
+| `npm run version:check` / `version:patch` | Comprobar / incrementar la versión |
+| `npm run release:preflight` | Versión + credenciales de firma antes de compilar |
+| `npm run build:apk` / `build:aab` | Compilación Release local firmada y verificada |
+| `npm run android:release` | Compilar, verificar, instalar y abrir Release |
+| `npm run test:adb` / `test:version` / `test:signing` | Pruebas de los administradores |
+| `npm run lint` / `lint:scripts` / `npx tsc --noEmit` / `npm run doctor` | Calidad |
 
-## Learn more
+## Development y Release
 
-To learn more about developing your project with Expo, look at the following resources:
+| | Development | Release |
+|---|---|---|
+| Application ID | `com.tvcenlinea.LISTO.dev` | `com.tvcenlinea.LISTO` |
+| Versión | `1.0.2-dev (3)` | `1.0.2 (3)` |
+| JavaScript | Desde Metro (Fast Refresh) | Empaquetado en el APK |
+| Firma | `debug.keystore` | Keystore de subida del laboratorio |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Ambas apps conviven en el teléfono con datos independientes.
 
-## Join the community
+## Documentación
 
-Join our community of developers creating universal apps.
+Índice completo y rutas de lectura: [docs/00-INDICE.md](docs/00-INDICE.md).
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-# listo
+| | |
+|---|---|
+| Instalación | [01 Entorno](docs/01-INSTALACION-ENTORNO.md) · [02 Android SDK](docs/02-CONFIGURACION-ANDROID-SDK.md) |
+| Desarrollo | [03 Flujo](docs/03-FLUJO-DESARROLLO.md) · [04 ADB](docs/04-ADMINISTRADOR-ADB.md) |
+| Distribución | [05 Versiones](docs/05-ADMINISTRADOR-VERSIONES.md) · [06 Firma](docs/06-FIRMA-DIGITAL.md) · [07 Local](docs/07-COMPILACION-LOCAL.md) · [08 EAS](docs/08-COMPILACION-EAS-CLOUD.md) |
+| Entorno y problemas | [09 Recursos](docs/09-OPTIMIZACION-RECURSOS.md) · [10 Solución de problemas](docs/10-SOLUCION-DE-PROBLEMAS.md) |
+| Proyectos nuevos | [11 Checklist](docs/11-CHECKLIST-NUEVOS-PROYECTOS.md) · [12 Metodología con IA](docs/12-METODOLOGIA-DESARROLLO-IA.md) |
+| Resultados | [13 Resultados de validación](docs/13-RESULTADOS-VALIDACION.md) |
+
+Instrucciones para agentes de IA: [AGENTS.md](AGENTS.md).
+
+## Estado actual
+
+- Versión 1.0.2 (3). Fases 1 a 7 completadas (fase 7: documentación).
+- Validado: APK Release, APK Development y AAB locales; APK `preview` en EAS con la misma firma; instalaciones cruzadas; Release sin Metro; Fast Refresh.
+- No validado: Google Play, perfiles EAS `development` y `production`, iOS.
+- Pendiente (fase 8): ajuste de memoria tras la ampliación de RAM ([09](docs/09-OPTIMIZACION-RECURSOS.md#pendiente-fase-8)).
+- Detalle: [13 — Resultados](docs/13-RESULTADOS-VALIDACION.md).
+
+## Advertencias de seguridad
+
+- `credentials.json`, `credentials/` y los keystores **nunca** se versionan ni se suben a EAS (excluidos en `.gitignore` y `.easignore`). No los compartas en chats, tickets ni herramientas de IA.
+- El keystore y las credenciales de LISTO **no** se reutilizan en ninguna app comercial.
+- `signing.expected.json` contiene una huella **pública**; sí se versiona.
+- `logcat` incluye datos de todas las apps del teléfono: revísalo antes de compartirlo.
+- No ejecutes `npx expo prebuild --clean`: la carpeta `android/` se mantiene a mano y contiene la configuración de firma.
+
+## Licencia
+
+Ver [LICENSE](LICENSE).

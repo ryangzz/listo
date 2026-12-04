@@ -1,35 +1,22 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Instrucciones para agentes — LISTO
 
-## Expo has changed — do not trust your training data
+App Expo/React Native de **laboratorio**: sirve para validar el entorno de desarrollo móvil antes de proyectos comerciales. Prioriza patrones móviles, rendimiento y compatibilidad entre plataformas. La documentación humana está en [`docs/`](docs/00-INDICE.md); este archivo resume lo que un agente debe saber y respetar. `CLAUDE.md` importa este archivo: mantén aquí la única copia de las reglas.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Expo cambia — no confíes en tus datos de entrenamiento
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+Expo publica cambios incompatibles en cada SDK. Antes de escribir código que use una API de Expo, EAS o React Native:
 
-## Commands
+1. Lee la versión mayor del paquete `expo` en `package.json` (actualmente SDK 58).
+2. Consulta la documentación versionada: `https://docs.expo.dev/versions/v<mayor>.0.0/`.
+3. Para lo demás, consulta https://docs.expo.dev/llms.txt (índice con correcciones a errores comunes de los LLM) y sigue sus enlaces. Nunca respondas de memoria.
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+## Navegación y rutas
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
+- Usa **Expo Router**. Las rutas viven en `src/app/`: cada archivo es una pantalla y los `_layout.tsx` definen navegadores. El código que no es ruta (componentes, hooks, utilidades) va fuera de `src/app/`.
+- Importa `Link`, `router` y `useLocalSearchParams` desde `expo-router`.
+- Documentación: https://docs.expo.dev/router/introduction.md
 
-Run lint and typecheck before declaring any task done.
-
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Arquitectura del proyecto
+## Arquitectura de la app (específica de LISTO)
 
 App de listas de tareas. Cada tarea puede llevar una cantidad y una unidad de medida, y cada lista decide si muestra las unidades. El estado se guarda en el dispositivo con AsyncStorage (`@react-native-async-storage/async-storage`), que viene incluido en Expo Go en iOS, Android y web. Se carga al abrir la app y, si hace falta, migra los datos de versiones anteriores.
 
@@ -97,13 +84,95 @@ pantalla ──useTodos()──▶ TodoContext ──dispatch(acción)──▶ 
 - **Plataforma web:** `Alert.alert` no hace nada en web. Para confirmaciones usa `confirmAction` de `src/utils/confirm.ts`.
 - **Comentarios:** en español. Cada archivo empieza con un bloque que dice su responsabilidad, su capa y con qué archivos se comunica.
 
-## Building with EAS
+## Fuentes de configuración
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+| Dato | Fuente única | Notas |
+|---|---|---|
+| Version Name y Version Code | `app.json` (`expo.version`, `expo.android.versionCode`) | `package.json` y `package-lock.json` solo la reflejan; Gradle la lee de `app.json`; EAS usa `appVersionSource: local`. Cambiar solo con `npm run version:*` |
+| Application ID | `app.json` (`expo.android.package`) **y** `android/app/build.gradle` | Development agrega `.dev` (Gradle) |
+| Perfiles de EAS | `eas.json` | `preview` probado; `development` y `production` solo configurados |
+| Firma Release local | `credentials.json` + `credentials/` | Solo con `-PuseLocalSigning=true` |
+| Huella esperada (pública) | `signing.expected.json` | |
+| Gradle (memoria, workers, daemon) | `android/gradle.properties` | Pendiente de revisión en la fase 8 |
+| Scripts de trabajo | `package.json` | Usa los scripts existentes en lugar de comandos sueltos |
 
-## Rules
+## Carpeta `android/` mantenida intencionalmente
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+`android/` **no** es generada en cada compilación: se generó una vez y contiene cambios propios (lectura de versión desde `app.json`, sufijos `.dev`/`-dev` de Development, firma Release local con `useLocalSigning`).
+
+- **Nunca** ejecutes `npx expo prebuild` (y menos `--clean`) sin autorización explícita: borraría esa configuración.
+- Los campos nativos de `app.json` (ícono, splash, `scheme`, `package`, plugins) **no** se aplican solos a `android/`; un cambio así debe reflejarse también en `android/` y está fuera del alcance salvo autorización.
+- La comprobación `appConfigFieldsNotSyncedCheck` de Expo Doctor está desactivada a propósito.
+- No uses `npx expo run:android` ni `npm run android` para el flujo diario: usa los scripts `dev:*` y `build:*`.
+
+## Administradores existentes
+
+| Herramienta | Propósito | Pruebas | Guía |
+|---|---|---|---|
+| `scripts/adb-device.cjs` | Selección segura del dispositivo y reenvío de comandos `adb` | `npm run test:adb` (20) | `scripts/adb-device.md`, `docs/04-ADMINISTRADOR-ADB.md` |
+| `scripts/version.cjs` | Versión sincronizada entre `app.json`, `package.json` y `package-lock.json` | `npm run test:version` (66) | `scripts/version.md`, `docs/05-ADMINISTRADOR-VERSIONES.md` |
+| `scripts/signing.cjs` | Validación de credenciales y de la firma de APK/AAB | `npm run test:signing` (53) | `scripts/signing.md`, `docs/06-FIRMA-DIGITAL.md` |
+
+Son genéricos (solo módulos nativos de Node.js, sin identificadores del proyecto). No los modifiques sin autorización; si lo haces, actualiza sus pruebas y su guía en el mismo cambio.
+
+## Comandos
+
+```bash
+npm run lint                # ESLint de la app (expo lint)
+npm run lint:scripts        # ESLint de los administradores
+npx tsc --noEmit            # TypeScript
+npm run test:adb            # pruebas de los administradores (no requieren teléfono)
+npm run test:version
+npm run test:signing
+npm run version:check       # versiones sincronizadas
+npm run doctor              # expo-doctor
+npx expo start              # Metro (para la Development build: npm run dev:start)
+```
+
+Ejecuta lint, `lint:scripts` (si tocaste `scripts/`) y TypeScript antes de dar una tarea por terminada.
+
+## Dependencias
+
+- Instala paquetes solo con `npx expo install <paquete>` (resuelve versiones compatibles con el SDK), y **solo con autorización explícita**.
+- **Prohibido** actualizar dependencias automáticamente: nada de `npx expo install --fix`, `npm update`, `npm audit fix` ni cambios de versión del Expo SDK sin autorización.
+- El proyecto usa npm (`package-lock.json`). No uses yarn, pnpm ni bun.
+- Una librería con código nativo exige recompilar la Development build (`npm run dev:setup`).
+- Prefiere los módulos recomendados de Expo sobre librerías de terceros. Documentación: https://docs.expo.dev/versions/latest/index.md
+
+## EAS
+
+- EAS CLI: `eas <comando>` (instalada globalmente, ≥ 28.0.0) o `npx eas-cli@latest <comando>`.
+- No lances `eas build`, `eas submit` ni `eas update` sin autorización: consumen cuota y suben el código.
+- `.easignore` reemplaza a `.gitignore` para EAS: toda exclusión nueva va en **ambos** archivos.
+- Documentación: https://docs.expo.dev/eas/index.md
+
+## Protección de credenciales
+
+- **Nunca** leas, imprimas, copies ni modifiques `credentials.json`, `credentials/`, keystores (`*.jks`, `*.keystore`), `.env*` ni contraseñas. Para diagnosticar usa `npm run signing:check`, que filtra los secretos.
+- No muestres la salida de `npm run android:signing` (signingReport): incluye ruta del keystore y alias.
+- `android/app/debug.keystore` es público y se versiona; el keystore Release no.
+- En ejemplos usa valores ficticios (`VALOR-FICTICIO`, `AA:BB:...`).
+- `logcat` contiene datos de todo el teléfono: no lo pegues completo en informes.
+
+## Restricciones de cambios (por defecto)
+
+Salvo que el usuario lo autorice explícitamente en la tarea actual, **no**:
+
+- Modifiques `android/`, `app.json`, `eas.json`, `package.json`, `package-lock.json` ni los administradores de `scripts/`.
+- Incrementes versiones.
+- Compiles APK/AAB, lances compilaciones EAS, instales o desinstales apps, ni limpies logs del dispositivo.
+- Ejecutes `expo prebuild`.
+- Hagas commits, tags ni push.
+- Modifiques configuraciones globales (variables de entorno, registro de Windows, `.wslconfig`, Docker, `%USERPROFILE%\.gradle`).
+- Toques otros repositorios.
+
+Haz cambios mínimos dentro del alcance. Lo que quede fuera, propónlo en el informe.
+
+## Metodología de pruebas y documentación
+
+- Toda herramienta nueva o modificada lleva pruebas `node:test` sin teléfono ni credenciales reales (datos ficticios, carpetas temporales).
+- No declares exitosa una prueba que no ejecutaste; informa conteos y códigos de salida reales. Distingue resultados **verificados** (ejecutados por ti) de **reportados** (informados por otros).
+- Distingue causas comprobadas de hipótesis.
+- Si cambias un flujo, actualiza el documento correspondiente de `docs/` y la guía del administrador en el mismo cambio. Registra resultados reales en `docs/13-RESULTADOS-VALIDACION.md`.
+- Comentarios y documentación en español.
+- Metodología completa: `docs/12-METODOLOGIA-DESARROLLO-IA.md`.

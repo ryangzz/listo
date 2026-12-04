@@ -1,6 +1,4 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
-# dependencies
+# Dependencies
 node_modules/
 
 # Expo
@@ -12,32 +10,67 @@ expo-env.d.ts
 # Native
 .kotlin/
 *.orig.*
+
+# Signing credentials
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
 *.mobileprovision
+*.pem
+/credentials.json
+/credentials/
+*.pfx
+*.pepk
+*.jks.bak
+*.keystore.bak
+keystore.properties
+signing.properties
+*service-account*.json
+
+# Default Android debug keystore
+!/android/app/debug.keystore
 
 # Metro
 .metro-health-check*
 
-# debug
+# Debug logs
 npm-debug.*
 yarn-debug.*
 yarn-error.*
 
 # macOS
 .DS_Store
-*.pem
 
-# local env files
+# Local environment files
 .env*.local
+.env
+.env.*
+!.env.example
 
-# typescript
+# TypeScript
 *.tsbuildinfo
 
+# Examples
 example
 
-# generated native folders
+# Generated iOS native folder
 /ios
-/android
+
+# Android local configuration
+/android/local.properties
+
+# Local ADB device selection
+/.adb-device.json
+
+# Build artifacts
+/artifacts/
+*.apk
+*.aab
+*.apks
+
+# Administrador de versiones (bloqueo, respaldos y temporales)
+/.version.lock
+/.*.version-backup
+/.*.version-tmp-*
